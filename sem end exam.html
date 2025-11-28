@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Attendance</title>
+    <!-- React CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel so we can write JSX in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useReducer } = React;
+
+      const init = [
+        { id: 1, name: "A", status: "absent" },
+        { id: 2, name: "B", status: "absent" }
+      ];
+
+      function red(st, a) {
+        if (a.type === "reset") return st.map(s => ({ ...s, status: "absent" }));
+        return st.map(s =>
+          s.id === a.id ? { ...s, status: a.type === "present" ? "present" : "absent" } : s
+        );
+      }
+
+      function App() {
+        const [students, dis] = useReducer(red, init);
+        return (
+          <>
+            <h3>Attendance</h3>
+            <button onClick={() => dis({ type: "reset" })}>Reset</button>
+            <table border="1">
+              <tbody>
+                {students.map(s => (
+                  <tr key={s.id}>
+                    <td>{s.name}</td>
+                    <td>{s.status}</td>
+                    <td>
+                      <button onClick={() => dis({ type: "present", id: s.id })}>P</button>
+                      <button onClick={() => dis({ type: "absent", id: s.id })}>A</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
